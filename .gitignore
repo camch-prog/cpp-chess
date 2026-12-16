@@ -1,0 +1,22 @@
+# Compiled binaries and executables
+*.exe
+*.out
+*.app
+*.dll
+*.so
+*.dylib
+
+# Object files and build directories
+*.o
+*.obj
+*.d
+build/
+cmake-build-*/
+
+# VS Code personal settings and workspace files
+.vscode/
+*.code-workspace
+
+# OS-generated files
+.DS_Store
+Thumbs.db
