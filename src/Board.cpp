@@ -1,5 +1,6 @@
 #include "Board.h"
 #include <iostream>
+#include <utility>
 
 const Piece *Board::getPieceAt(const Position &pos) const
 {
@@ -32,4 +33,11 @@ void Board::print() const
         std::cout << '\n';
     }
     std::cout << "   a  b  c  d  e  f  g  h" << '\n';
+}
+
+void Board::placePiece(const Position& pos, std::unique_ptr<Piece> piece)
+{
+    if (!pos.isValid()) return;
+
+    m_grid[pos.row][pos.col] = std::move(piece);
 }
