@@ -1,4 +1,11 @@
 #include "Board.h"
+#include "Rook.h"
+#include "Pawn.h"
+#include "Knight.h"
+#include "Bishop.h"
+#include "Queen.h"
+#include "King.h"
+#include <memory>
 #include <iostream>
 #include <utility>
 
@@ -40,4 +47,46 @@ void Board::placePiece(const Position& pos, std::unique_ptr<Piece> piece)
     if (!pos.isValid()) return;
 
     m_grid[pos.row][pos.col] = std::move(piece);
+}
+
+void Board::setupInitialPosition()
+{
+    for (int row = 0; row < 8; row++)
+    {
+        for (int col = 0; col < 8; col++)
+        {
+            m_grid[row][col].reset();
+        }
+    }
+
+
+    for (int col = 0; col < 8; col++)
+    {
+        placePiece({1, col}, std::make_unique<Pawn>(Color::Black));
+        placePiece({6, col}, std::make_unique<Pawn>(Color::White));
+    }
+
+    setupBackRank(0, Color::Black);
+    setupBackRank(7, Color::White);
+}
+
+void Board::setupBackRank(int row, Color color)
+{
+    placePiece({row, 0}, std::make_unique<Rook>(color));
+    placePiece({row, 7}, std::make_unique<Rook>(color));
+    placePiece({row, 1}, std::make_unique<Knight>(color));
+    placePiece({row, 6}, std::make_unique<Knight>(color));
+    placePiece({row, 2}, std::make_unique<Bishop>(color));
+    placePiece({row, 5}, std::make_unique<Bishop>(color));
+    placePiece({row, 3}, std::make_unique<Queen>(color));
+    placePiece({row, 4}, std::make_unique<King>(color));
+}
+
+bool Board::movePiece(const Position& from, const Position& to)
+{
+    if (!from.isValid() || !to.isValid() || from == to || m_grid[from.row][from.col] == nullptr) return false;
+
+    m_grid[to.row][to.col] = std::move(m_grid[from.row][from.col]);
+
+    return true;
 }
