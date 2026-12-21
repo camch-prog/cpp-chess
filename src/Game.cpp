@@ -8,17 +8,19 @@ Game::Game()
 
 void Game::switchTurn()
 {
-    if(m_currentTurn == Color::White)
+    if (m_currentTurn == Color::White)
     {
         m_currentTurn = Color::Black;
     }
-
-    m_currentTurn = Color::White;
+    else
+    {
+        m_currentTurn = Color::White;
+    }
 }
 
 std::optional<Position> Game::parsePosition(const std::string& input) const
 {
-    if(input.length() != 2)
+    if (input.length() != 2)
     {
         return std::nullopt;
     }
@@ -26,8 +28,8 @@ std::optional<Position> Game::parsePosition(const std::string& input) const
     int col = input[0] - 'a';
     int row = '8' - input[1];
 
-    Position pos = Position{row,col};
-    if(!pos.isValid())
+    Position pos{row,col};
+    if (!pos.isValid())
     {
         return std::nullopt;
     }
@@ -36,25 +38,50 @@ std::optional<Position> Game::parsePosition(const std::string& input) const
 
 void Game::run()
 {
+    std::cout << "Entrez 'quit' à tout moment pour quitter : " << '\n';
     while (true)
     {
         m_board.print();
 
-        std::string color = (m_currentTurn == Color::White)? "Blanc" : "Noir";
+        const char* colorTurn = (m_currentTurn == Color::White)? "Blanc" : "Noir";
 
-        std::cout << "C'est le tour des " << color << '\n' << "Entrez la position de la piece que vous voulez déplacer ou entrez 'quit' pour quitter :";
+        std::cout << "C'est le tour des " << colorTurn << '\n' << "Entrez la position de la piece que vous voulez deplacer :" << '\n';
 
         std::string fromStr; 
 
-        std::cin >> fromStr;
+        if (!(std::cin >> fromStr) || fromStr == "quit") break;
 
-        if(fromStr == "quit" || parsePosition(fromStr) == std::nullopt)
+        std::cout << "Entrez la position sur laquelle vous voulez deplacer la piece : " << '\n';
+
+        std::string toStr;
+
+        if (!(std::cin >> toStr) || toStr == "quit") break;
+        
+        std::optional<Position> from = parsePosition(fromStr);
+        std::optional<Position> to = parsePosition(toStr);
+
+        if (from == std::nullopt || to == std::nullopt)
         {
-
+            std::cout << "Une des position n'est pas bonne" << '\n';
+            continue;
         }
 
-        std::cout << "Entrez la position ";
+        const Piece* piece = m_board.getPieceAt(*from);
         
+        if (piece == nullptr || piece->getColor() != m_currentTurn )
+        {
+            std::cout << "Vous devez selectionner une de vos pieces" << '\n';
+            continue;
+        }
 
+        if (m_board.movePiece(*from, *to))
+        {
+            switchTurn();
+        }
+        else
+        {
+            std::cout << "Echec du deplacement de votre piece" << '\n';
+            continue;
+        }
     }
 }

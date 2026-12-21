@@ -1,3 +1,4 @@
+#pragma once
 #include "Board.h"
 #include "Types.h"
 #include <optional>
