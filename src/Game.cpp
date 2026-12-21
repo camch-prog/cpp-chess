@@ -1,0 +1,87 @@
+#include "Game.h"
+#include <iostream>
+
+Game::Game()
+{
+    m_board.setupInitialPosition();
+}
+
+void Game::switchTurn()
+{
+    if (m_currentTurn == Color::White)
+    {
+        m_currentTurn = Color::Black;
+    }
+    else
+    {
+        m_currentTurn = Color::White;
+    }
+}
+
+std::optional<Position> Game::parsePosition(const std::string& input) const
+{
+    if (input.length() != 2)
+    {
+        return std::nullopt;
+    }
+
+    int col = input[0] - 'a';
+    int row = '8' - input[1];
+
+    Position pos{row,col};
+    if (!pos.isValid())
+    {
+        return std::nullopt;
+    }
+    return pos;
+}
+
+void Game::run()
+{
+    std::cout << "Entrez 'quit' à tout moment pour quitter : " << '\n';
+    while (true)
+    {
+        m_board.print();
+
+        const char* colorTurn = (m_currentTurn == Color::White)? "Blanc" : "Noir";
+
+        std::cout << "C'est le tour des " << colorTurn << '\n' << "Entrez la position de la piece que vous voulez deplacer :" << '\n';
+
+        std::string fromStr; 
+
+        if (!(std::cin >> fromStr) || fromStr == "quit") break;
+
+        std::cout << "Entrez la position sur laquelle vous voulez deplacer la piece : " << '\n';
+
+        std::string toStr;
+
+        if (!(std::cin >> toStr) || toStr == "quit") break;
+        
+        std::optional<Position> from = parsePosition(fromStr);
+        std::optional<Position> to = parsePosition(toStr);
+
+        if (from == std::nullopt || to == std::nullopt)
+        {
+            std::cout << "Une des position n'est pas bonne" << '\n';
+            continue;
+        }
+
+        const Piece* piece = m_board.getPieceAt(*from);
+        
+        if (piece == nullptr || piece->getColor() != m_currentTurn )
+        {
+            std::cout << "Vous devez selectionner une de vos pieces" << '\n';
+            continue;
+        }
+
+        if (m_board.movePiece(*from, *to))
+        {
+            switchTurn();
+        }
+        else
+        {
+            std::cout << "Echec du deplacement de votre piece" << '\n';
+            continue;
+        }
+    }
+}

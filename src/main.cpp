@@ -1,10 +1,8 @@
-#include "Board.h"
+#include "Game.h"
 
 int main()
 {
-    Board board;
-    board.setupInitialPosition();
-    board.movePiece({6, 4}, {4, 4});
-    board.print();
+    Game game;
+    game.run();
     return 0;
 }
