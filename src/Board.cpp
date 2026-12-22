@@ -86,6 +86,11 @@ bool Board::movePiece(const Position& from, const Position& to)
 {
     if (!from.isValid() || !to.isValid() || from == to || m_grid[from.row][from.col] == nullptr) return false;
 
+    const Piece* movingPiece = getPieceAt(from);
+    const Piece* targetPiece = getPieceAt(to);
+
+    if((targetPiece != nullptr && movingPiece->getColor() == targetPiece->getColor()) || !movingPiece->canMove(from, to, *this)) return false;
+
     m_grid[to.row][to.col] = std::move(m_grid[from.row][from.col]);
 
     return true;
