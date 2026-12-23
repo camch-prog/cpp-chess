@@ -124,3 +124,39 @@ bool Board::isPathClear(const Position& from, const Position& to) const
     }
     return true;
 }
+
+std::optional<Position> Board::findKing(Color color) const
+{
+    for (int row = 0; row < 8; row ++)
+    {
+        for (int col = 0; col < 8; col ++)
+        {
+            if(m_grid[row][col] == nullptr) continue;
+            if(m_grid[row][col]->getType() == PieceType::King && m_grid[row][col]->getColor() == color)
+            {
+                return Position{row, col};
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+bool Board::isInCheck(Color kingColor) const
+{
+    std::optional<Position> kingPos = findKing(kingColor);
+
+    if(kingPos == std::nullopt) return false;
+
+    for (int row = 0; row < 8; row ++)
+    {
+        for (int col = 0; col < 8; col ++)
+        {
+            const Piece* piece = getPieceAt(Position{row, col});
+            if ((piece != nullptr && piece->getColor() != kingColor) && piece->canMove({row,col}, *kingPos, *this))
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}

@@ -43,6 +43,11 @@ void Game::run()
     {
         m_board.print();
 
+        if (m_board.isInCheck(m_currentTurn))
+        {
+            std::cout << "ECHEC ! Votre roi est en echec !" <<'\n';
+        }
+
         const char* colorTurn = (m_currentTurn == Color::White)? "Blanc" : "Noir";
 
         std::cout << "C'est le tour des " << colorTurn << '\n' << "Entrez la position de la piece que vous voulez deplacer :" << '\n';
