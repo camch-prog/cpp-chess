@@ -1,4 +1,5 @@
 #include "King.h"
+#include <cmath>
 
 King::King(Color color) : Piece(color) 
 {
@@ -15,7 +16,10 @@ char King::getSymbol() const
     return (getColor() == Color::White) ? 'K' : 'k';
 }
 
-bool King::canMove(const Position& , const Position& , const Board& ) const
+bool King::canMove(const Position& from, const Position& to, const Board& ) const
 {
-    return false;
+    int dRow = std::abs(from.row - to.row);
+    int dCol = std::abs(from.col - to.col);
+
+    return dRow <= 1 && dCol <= 1 && !(dRow == 0 && dCol == 0);
 }

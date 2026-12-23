@@ -8,6 +8,7 @@
 #include <memory>
 #include <iostream>
 #include <utility>
+#include <cmath>
 
 const Piece *Board::getPieceAt(const Position &pos) const
 {
@@ -86,7 +87,40 @@ bool Board::movePiece(const Position& from, const Position& to)
 {
     if (!from.isValid() || !to.isValid() || from == to || m_grid[from.row][from.col] == nullptr) return false;
 
+    const Piece* movingPiece = getPieceAt(from);
+    const Piece* targetPiece = getPieceAt(to);
+
+    if((targetPiece != nullptr && movingPiece->getColor() == targetPiece->getColor()) || !movingPiece->canMove(from, to, *this)) return false;
+
     m_grid[to.row][to.col] = std::move(m_grid[from.row][from.col]);
 
+    return true;
+}
+
+bool Board::isPathClear(const Position& from, const Position& to) const
+{
+    int dRow = std::abs(from.row - to.row);
+    int dCol = std::abs(from.col - to.col);
+
+    if((!from.isValid() || !to.isValid()) || from == to || !(dRow == 0 || dCol == 0 || dRow == dCol)) return false;
+
+    int rowStep = 0;
+    int colStep = 0;
+
+    if(to.row > from.row) rowStep = 1;
+    else if(to.row < from.row) rowStep = -1;
+
+    if(to.col > from.col) colStep = 1;
+    else if(to.col < from.col) colStep = - 1;
+
+    int row = from.row + rowStep;
+    int col = from.col + colStep;
+
+    while (row != to.row || col != to.col)
+    {
+        if(getPieceAt({row,col}) != nullptr) return false;
+        row += rowStep;
+        col += colStep;
+    }
     return true;
 }
