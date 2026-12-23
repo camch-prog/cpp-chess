@@ -13,6 +13,7 @@ public:
     void placePiece(const Position& pos, std::unique_ptr<Piece> piece);
     void setupInitialPosition();
     bool movePiece(const Position& from, const Position& to);
+    bool isPathClear(const Position& from, const Position& to) const;
 
 private:
     std::array<std::array<std::unique_ptr<Piece>, 8>, 8> m_grid;

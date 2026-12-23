@@ -21,7 +21,5 @@ bool Knight::canMove(const Position& from, const Position& to, const Board& ) co
     int dRow = std::abs(from.row - to.row);
     int dCol = std::abs(from.col - to.col);
 
-    if((dRow == 2 && dCol == 1) || (dRow == 1 && dCol == 2)) return true;
-
-    return false;
+    return (dRow == 2 && dCol == 1) || (dRow == 1 && dCol == 2);
 }

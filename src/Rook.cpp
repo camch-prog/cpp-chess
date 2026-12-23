@@ -1,4 +1,6 @@
 #include "Rook.h"
+#include "Board.h"
+#include <cmath>
 
 Rook::Rook(Color color) : Piece(color) 
 {
@@ -15,7 +17,10 @@ char Rook::getSymbol() const
     return (getColor() == Color::White) ? 'R' : 'r';
 }
 
-bool Rook::canMove(const Position& , const Position& , const Board& ) const
+bool Rook::canMove(const Position& from, const Position& to, const Board& board) const
 {
-    return false;
+    int dRow = std::abs(from.row - to.row);
+    int dCol = std::abs(from.col - to.col);
+
+    return (((dRow == 0 || dCol == 0) && from != to) && board.isPathClear(from,to));
 }
