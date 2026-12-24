@@ -60,7 +60,6 @@ void Board::setupInitialPosition()
         }
     }
 
-
     for (int col = 0; col < 8; col++)
     {
         placePiece({1, col}, std::make_unique<Pawn>(Color::Black));
@@ -85,13 +84,8 @@ void Board::setupBackRank(int row, Color color)
 
 bool Board::movePiece(const Position& from, const Position& to)
 {
-    if (!from.isValid() || !to.isValid() || from == to || m_grid[from.row][from.col] == nullptr) return false;
-
-    const Piece* movingPiece = getPieceAt(from);
-    const Piece* targetPiece = getPieceAt(to);
-
-    if((targetPiece != nullptr && movingPiece->getColor() == targetPiece->getColor()) || !movingPiece->canMove(from, to, *this)) return false;
-
+    if(!isLegalMove(from, to)) return false;
+    
     m_grid[to.row][to.col] = std::move(m_grid[from.row][from.col]);
 
     return true;
@@ -159,4 +153,31 @@ bool Board::isInCheck(Color kingColor) const
         }
     }
     return false;
+}
+
+bool Board::isLegalMove(const Position& from, const Position& to)
+{
+    //verify pos is valid, from!=too, Piece exists at from
+    if (!from.isValid() || !to.isValid() || from == to || m_grid[from.row][from.col] == nullptr) return false;
+
+    //verify no fiendly fire, moving piece can move
+    const Piece* movingPiece = getPieceAt(from);
+    const Piece* targetPiece = getPieceAt(to);
+    if((targetPiece != nullptr && movingPiece->getColor() == targetPiece->getColor()) || !movingPiece->canMove(from, to, *this)) return false;
+
+    //saving movingPiece color
+    Color movingColor = movingPiece->getColor();
+
+    //mave the move
+    std::unique_ptr<Piece> captured = std::move(m_grid[to.row][to.col]);
+    m_grid[to.row][to.col] = std::move(m_grid[from.row][from.col]);
+
+    bool leavesKingInCheck = isInCheck(movingColor);
+    if (leavesKingInCheck)
+    {
+        m_grid[to.row][to.col] = std::move(m_grid[from.row][from.col]);
+        captured = std::move(m_grid[from.row][from.col]);
+    }
+
+    return !leavesKingInCheck;
 }
