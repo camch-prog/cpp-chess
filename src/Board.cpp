@@ -157,27 +157,28 @@ bool Board::isInCheck(Color kingColor) const
 
 bool Board::isLegalMove(const Position& from, const Position& to)
 {
-    //verify pos is valid, from!=too, Piece exists at from
+    // verify pos is valid, from!=too, Piece exists at from
     if (!from.isValid() || !to.isValid() || from == to || m_grid[from.row][from.col] == nullptr) return false;
 
-    //verify no fiendly fire, moving piece can move
+    // verify no fiendly fire, moving piece can move
     const Piece* movingPiece = getPieceAt(from);
     const Piece* targetPiece = getPieceAt(to);
     if((targetPiece != nullptr && movingPiece->getColor() == targetPiece->getColor()) || !movingPiece->canMove(from, to, *this)) return false;
 
-    //saving movingPiece color
+    // saving movingPiece color
     Color movingColor = movingPiece->getColor();
 
-    //mave the move
+    // save to and move from
     std::unique_ptr<Piece> captured = std::move(m_grid[to.row][to.col]);
     m_grid[to.row][to.col] = std::move(m_grid[from.row][from.col]);
 
+    // test if king is in check
     bool leavesKingInCheck = isInCheck(movingColor);
-    if (leavesKingInCheck)
-    {
-        m_grid[to.row][to.col] = std::move(m_grid[from.row][from.col]);
-        captured = std::move(m_grid[from.row][from.col]);
-    }
+    
+    // put back pieces
+    m_grid[from.row][from.col] = std::move(m_grid[to.row][to.col]);
+    m_grid[to.row][to.col] = std::move(captured);
 
+    // return is king was in check or not 
     return !leavesKingInCheck;
 }
