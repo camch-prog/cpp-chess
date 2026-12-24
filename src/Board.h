@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <memory>
+#include <optional>
 #include "Piece.h"
 #include "Types.h"
 
@@ -14,8 +15,11 @@ public:
     void setupInitialPosition();
     bool movePiece(const Position& from, const Position& to);
     bool isPathClear(const Position& from, const Position& to) const;
+    bool isInCheck(Color kingColor) const;
+    bool isLegalMove(const Position& from, const Position& to);
 
 private:
     std::array<std::array<std::unique_ptr<Piece>, 8>, 8> m_grid;
+    std::optional<Position> findKing(Color color) const;
     void setupBackRank(int row, Color color);
 };
