@@ -17,6 +17,7 @@ public:
     bool isPathClear(const Position& from, const Position& to) const;
     bool isInCheck(Color kingColor) const;
     bool isLegalMove(const Position& from, const Position& to);
+    bool hasAnyLegalMove(Color color);
 
 private:
     std::array<std::array<std::unique_ptr<Piece>, 8>, 8> m_grid;
