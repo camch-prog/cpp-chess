@@ -43,12 +43,26 @@ void Game::run()
     {
         m_board.print();
 
-        if (m_board.isInCheck(m_currentTurn))
+        const char* colorTurn = (m_currentTurn == Color::White)? "Blanc" : "Noir";
+        const bool inCheck = m_board.isInCheck(m_currentTurn);
+        const bool hasMoves = m_board.hasAnyLegalMove(m_currentTurn);
+
+        if (inCheck && !hasMoves)
+        {
+            const char* opponent = (m_currentTurn == Color::White)? "Noir" : "Blanc";
+            std::cout << "ECHEC ET MAT ! les " << opponent << " ont gagné !" << '\n';
+            break;
+        }
+        else if (!inCheck && !hasMoves)
+        {
+            std::cout << "Match nul !" << '\n';
+            break;
+        }
+
+        else if(inCheck)
         {
             std::cout << "ECHEC ! Votre roi est en echec !" <<'\n';
         }
-
-        const char* colorTurn = (m_currentTurn == Color::White)? "Blanc" : "Noir";
 
         std::cout << "C'est le tour des " << colorTurn << '\n' << "Entrez la position de la piece que vous voulez deplacer :" << '\n';
 

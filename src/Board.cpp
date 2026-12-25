@@ -182,3 +182,26 @@ bool Board::isLegalMove(const Position& from, const Position& to)
     // return is king was in check or not 
     return !leavesKingInCheck;
 }
+
+bool Board::hasAnyLegalMove(Color color)
+{
+    for (int fromRow = 0; fromRow < 8; fromRow ++)
+    {
+        for (int fromCol = 0; fromCol < 8; fromCol ++)
+        {
+            const Piece* piece = getPieceAt(Position{fromRow,fromCol});
+            if(piece == nullptr || piece->getColor() != color)
+            {
+                continue;
+            }
+            for (int toRow = 0; toRow < 8; toRow ++)
+            {
+                for (int toCol = 0; toCol < 8; toCol ++)
+                {
+                    if(isLegalMove({fromRow, fromCol}, {toRow, toCol}))return true;
+                }
+            }
+        }
+    }
+    return false;
+}
