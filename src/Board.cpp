@@ -209,11 +209,12 @@ bool Board::hasAnyLegalMove(Color color)
 bool Board::needsPromotion(const Position& pos) const
 {
     const Piece* piece = getPieceAt(pos);
+    if (piece == nullptr) return false;
     bool isPawn = piece->getType() == PieceType::Pawn;
     bool whitePromotion = pos.row == 0 && piece->getColor() == Color::White;
     bool blackPromotion = pos.row == 7 && piece->getColor() == Color::Black;
     
-    return ((isPawn && whitePromotion) ||(isPawn && blackPromotion));
+    return (isPawn && (whitePromotion || blackPromotion));
 }
 
 void Board::promotePawn(const Position& pos, PieceType newType)
@@ -237,7 +238,7 @@ void Board::promotePawn(const Position& pos, PieceType newType)
         case PieceType::Knight:
         placePiece(pos, std::make_unique<Knight>(color));
         break;
-        
+
         default:
         placePiece(pos, std::make_unique<Queen>(color));
         break;

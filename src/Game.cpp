@@ -112,7 +112,7 @@ void Game::run()
 PieceType Game::askPromotionChoice() const
 {
     while (true){
-        std::cout << "Entrez la lettre de promotion pour votre pion :" << '\n';
+        std::cout << "Entrez la lettre de promotion pour votre pion (Q, R, B, N) :" << '\n';
         std::string choice;
         if (!(std::cin >> choice)) return PieceType::Queen;
         if (choice == "Q" || choice == "q")
@@ -131,6 +131,6 @@ PieceType Game::askPromotionChoice() const
         {
             return PieceType::Knight;
         }
-        std::cout << "Veuillez entrer une position valide !" << '\n';
+        std::cout << "Veuillez entrer un choix valide (Q, R, B, N) !" << '\n';
     }
 }
