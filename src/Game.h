@@ -14,4 +14,5 @@ private:
     Color m_currentTurn = Color::White;
     std::optional<Position> parsePosition(const std::string& input) const;
     void switchTurn();
+    PieceType askPromotionChoice() const;
 };

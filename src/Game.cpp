@@ -38,7 +38,7 @@ std::optional<Position> Game::parsePosition(const std::string& input) const
 
 void Game::run()
 {
-    std::cout << "Entrez 'quit' à tout moment pour quitter : " << '\n';
+    std::cout << "Entrez 'quit' a tout moment pour quitter : " << '\n';
     while (true)
     {
         m_board.print();
@@ -95,6 +95,10 @@ void Game::run()
 
         if (m_board.movePiece(*from, *to))
         {
+            if (m_board.needsPromotion(*to))
+            {
+                m_board.promotePawn(*to, askPromotionChoice());
+            }
             switchTurn();
         }
         else
@@ -102,5 +106,31 @@ void Game::run()
             std::cout << "Echec du deplacement de votre piece" << '\n';
             continue;
         }
+    }
+}
+
+PieceType Game::askPromotionChoice() const
+{
+    while (true){
+        std::cout << "Entrez la lettre de promotion pour votre pion :" << '\n';
+        std::string choice;
+        if (!(std::cin >> choice)) return PieceType::Queen;
+        if (choice == "Q" || choice == "q")
+        {
+            return PieceType::Queen;
+        }
+        else if (choice == "R" || choice == "r")
+        {
+            return PieceType::Rook;
+        }
+        else if (choice == "B" || choice == "b")
+        {
+            return PieceType::Bishop;
+        }
+        else if (choice == "N" || choice == "n")
+        {
+            return PieceType::Knight;
+        }
+        std::cout << "Veuillez entrer une position valide !" << '\n';
     }
 }

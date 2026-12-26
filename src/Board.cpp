@@ -205,3 +205,41 @@ bool Board::hasAnyLegalMove(Color color)
     }
     return false;
 }
+
+bool Board::needsPromotion(const Position& pos) const
+{
+    const Piece* piece = getPieceAt(pos);
+    bool isPawn = piece->getType() == PieceType::Pawn;
+    bool whitePromotion = pos.row == 0 && piece->getColor() == Color::White;
+    bool blackPromotion = pos.row == 7 && piece->getColor() == Color::Black;
+    
+    return ((isPawn && whitePromotion) ||(isPawn && blackPromotion));
+}
+
+void Board::promotePawn(const Position& pos, PieceType newType)
+{
+    if(!needsPromotion(pos)) return;
+
+    Color color = getPieceAt(pos)->getColor();
+    switch (newType) {
+        case PieceType::Queen:
+        placePiece(pos, std::make_unique<Queen>(color));
+        break;
+
+        case PieceType::Rook:
+        placePiece(pos, std::make_unique<Rook>(color));
+        break;
+
+        case PieceType::Bishop:
+        placePiece(pos, std::make_unique<Bishop>(color));
+        break;
+
+        case PieceType::Knight:
+        placePiece(pos, std::make_unique<Knight>(color));
+        break;
+        
+        default:
+        placePiece(pos, std::make_unique<Queen>(color));
+        break;
+    }
+}
